@@ -24,7 +24,7 @@ export class TokenService {
 
   async writeCookie(res: Response, key: string, value: string, time: number) {
     res.cookie(key, value, {
-      httpOnly: true,
+      httpOnly: false,
       secure: true,
       sameSite: 'none',
       maxAge: time * 24 * 60 * 60 * 1000,

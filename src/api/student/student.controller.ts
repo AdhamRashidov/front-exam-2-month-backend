@@ -1,17 +1,17 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  ParseUUIDPipe,
-  UseGuards,
-  Query,
-  Res,
-  HttpException,
-  UploadedFile,
+	Controller,
+	Get,
+	Post,
+	Body,
+	Patch,
+	Param,
+	Delete,
+	ParseUUIDPipe,
+	UseGuards,
+	Query,
+	Res,
+	HttpException,
+	UploadedFile,
 } from '@nestjs/common';
 import { StudentService } from './student.service';
 import { CreateStudentDto } from './dto/create-student.dto';
@@ -37,169 +37,171 @@ import { EvaluateDto } from './dto/evaluate-student.dto';
 @ApiBearerAuth()
 @Controller('student')
 export class StudentController {
-  constructor(
-    private readonly studentService: StudentService,
-    private readonly authservice: AuthService,
-  ) {}
+	constructor(
+		private readonly studentService: StudentService,
+		private readonly authservice: AuthService,
+	) { }
 
-  @Post()
-  @ApiOperation({ summary: 'Create student for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  createStudent(@Body() createStudentDto: CreateStudentDto) {
-    return this.studentService.createStudent(createStudentDto);
-  }
+	@Post()
+	@ApiOperation({ summary: 'Create student for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	createStudent(@Body() createStudentDto: CreateStudentDto) {
+		return this.studentService.createStudent(createStudentDto);
+	}
 
-  @Post('signin')
-  @ApiOperation({ summary: 'Signin student' })
-  @accessRoles('public')
-  signin(
-    @Body() signInDto: SigninDtoStudent,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    return this.studentService.signin(signInDto, res);
-  }
+	@Post('signin')
+	@ApiOperation({ summary: 'Signin student' })
+	@accessRoles('public')
+	signin(
+		@Body() signInDto: SigninDtoStudent,
+		@Res({ passthrough: true }) res: Response,
+	) {
+		return this.studentService.signin(signInDto, res);
+	}
 
-  @Post('signout')
-  @ApiOperation({ summary: 'Signup student' })
-  @accessRoles(Roles.STUDENT)
-  signup(@Res({ passthrough: true }) res: Response) {
-    return this.authservice.signOut(res, 'studentToken');
-  }
+	@Post('signout')
+	@ApiOperation({ summary: 'Signup student' })
+	@accessRoles(Roles.STUDENT)
+	signup(@Res({ passthrough: true }) res: Response) {
+		return this.authservice.signOut(res, 'studentToken');
+	}
 
-  @Get()
-  @ApiOperation({
-    summary: 'Get all students with pagination for admin and superadmin',
-  })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  findAll(@Query() query: PaginationQueryDto) {
-    return this.studentService.findAllWithPagination({
-      where: query.query ? { name: ILike(`%${query.query}%`) } : {},
-      skip: query.page,
-      take: query.pageSize,
-      relations: { group: true },
-    });
-  }
+	@Get()
+	@ApiOperation({
+		summary: 'Get all students with pagination for admin and superadmin',
+	})
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	findAll(@Query() query: PaginationQueryDto) {
+		return this.studentService.findAllWithPagination({
+			where: query.query ? { name: ILike(`%${query.query}%`) } : {},
+			skip: query.page,
+			take: query.pageSize,
+			relations: { group: true },
+		});
+	}
 
-  @Get('my-students')
-  @ApiOperation({ summary: 'Get all students for teacher' })
-  @accessRoles(Roles.TEACHER)
-  findAllForTeacher(@CurrentUser() user: IToken) {
-    return this.studentService.findAll({
-      where: {
-        group: {
-          teacher: {
-            id: user.id,
-          },
-        },
-      },
-    });
-  }
+	@Get('my-students')
+	@ApiOperation({ summary: 'Get all students for teacher' })
+	@accessRoles(Roles.TEACHER)
+	findAllForTeacher(@CurrentUser() user: IToken) {
+		return this.studentService.findAll({
+			relations: { group: true },
+			where: {
+				group: {
+					teacher: {
+						id: user.id,
+					},
+				},
+			},
+		});
+	}
 
-  @Get('my-students/:id')
-  @ApiOperation({ summary: 'Get my student by id' })
-  @accessRoles(Roles.STUDENT)
-  findMyStudent(
-    @CurrentUser() user: IToken,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
-    return this.studentService.findOneById(id, {
-      where: { group: { teacher: { id: user.id } } },
-    });
-  }
-  
-  @Get('for-admins/:id')
-  @ApiOperation({ summary: 'Get student by id for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
-    return this.studentService.findOneById(id, {
-      relations: { group: true },
-    });
-  }
+	@Get('my-students/:id')
+	@ApiOperation({ summary: 'Get my student by id' })
+	@accessRoles(Roles.STUDENT, Roles.TEACHER)
+	findMyStudent(
+		@CurrentUser() user: IToken,
+		@Param('id', ParseUUIDPipe) id: string,
+	) {
+		return this.studentService.findOneById(id, {
+			where: { group: { teacher: { id: user.id } } },
+			relations:{group:true}
+		});
+	}
 
-  @Get('details')
-  @ApiOperation({
-    summary: 'Get student by id for admin , superadmin and teacher',
-  })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN, Roles.TEACHER)
-  findOne(@CurrentUser() user: IToken) {
-    return this.studentService.findOneById(user.id);
-  }
+	@Get('for-admins/:id')
+	@ApiOperation({ summary: 'Get student by id for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	findOneForAdmin(@Param('id', ParseUUIDPipe) id: string) {
+		return this.studentService.findOneById(id, {
+			relations: { group: true },
+		});
+	}
 
-  @Patch('for-admins/:id')
-  @ApiOperation({ summary: 'Update student for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  updateForAdmin(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() updateStudentDto: UpdateStudentDtoForAdmin,
-  ) {
-    return this.studentService.updateStudentForAdmin(id, updateStudentDto);
-  }
+	@Get('details')
+	@ApiOperation({
+		summary: 'Get student by id for admin , superadmin and teacher',
+	})
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN, Roles.TEACHER)
+	findOne(@CurrentUser() user: IToken) {
+		return this.studentService.findOneById(user.id);
+	}
 
-  @Patch('evaluate/:id')
-  @ApiOperation({ summary: 'Update student for teachers' })
-  @accessRoles(Roles.TEACHER)
-  evaluate(
-    @CurrentUser() user: IToken,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() evaluateDto: EvaluateDto,
-  ) {
-    return this.studentService.evaluateGrade(user.id, id, evaluateDto);
-  }
+	@Patch('for-admins/:id')
+	@ApiOperation({ summary: 'Update student for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	updateForAdmin(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Body() updateStudentDto: UpdateStudentDtoForAdmin,
+	) {
+		return this.studentService.updateStudentForAdmin(id, updateStudentDto);
+	}
 
-  @Patch('details')
-  @ApiOperation({ summary: 'Update student for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  update(
-    @Body() updateStudentDto: UpdateStudentDto,
-    @CurrentUser() user: IToken,
-  ) {
-    return this.studentService.updateStudentForAdmin(user.id, updateStudentDto);
-  }
+	@Patch('evaluate/:id')
+	@ApiOperation({ summary: 'Update student for teachers' })
+	@accessRoles(Roles.TEACHER)
+	evaluate(
+		@CurrentUser() user: IToken,
+		@Param('id', ParseUUIDPipe) id: string,
+		@Body() evaluateDto: EvaluateDto,
+	) {
+		return this.studentService.evaluateGrade(user.id, id, evaluateDto);
+	}
 
-  @Patch('password')
-  @ApiOperation({ summary: 'Update student password for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  updatePassword(
-    @Body() updatePasswordDto: UpdatePasswordDto,
-    @CurrentUser() user: IToken,
-  ) {
-    return this.studentService.updatePassword(user.id, updatePasswordDto);
-  }
+	@Patch('details')
+	@ApiOperation({ summary: 'Update student for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	update(
+		@Body() updateStudentDto: UpdateStudentDto,
+		@CurrentUser() user: IToken,
+	) {
+		return this.studentService.updateStudentForAdmin(user.id, updateStudentDto);
+	}
 
-  @Patch('soft-delete/:id')
-  @ApiOperation({ summary: 'for super admin' })
-  @accessRoles(Roles.SUPER_ADMIN, Roles.ADMIN)
-  @ApiBearerAuth()
-  softDelete(@Param('id', ParseUUIDPipe) id: string) {
-    return this.studentService.softDelete(id);
-  }
+	@Patch('password')
+	@ApiOperation({ summary: 'Update student password for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	updatePassword(
+		@Body() updatePasswordDto: UpdatePasswordDto,
+		@CurrentUser() user: IToken,
+	) {
+		return this.studentService.updatePassword(user.id, updatePasswordDto);
+	}
 
-  @Patch('update-avatar')
-  @ApiOperation({ summary: 'Update avatar (Universal Upload)' })
-  @accessRoles(Roles.STUDENT)
-  @ApiBearerAuth()
-  @ApiImageFile('file', true)
-  updateAvatar(
-    @CurrentUser() user: IToken,
-    @UploadedFile() file: Express.Multer.File,
-  ) {
-    if (!file) throw new HttpException('File is required', 400);
+	@Patch('soft-delete/:id')
+	@ApiOperation({ summary: 'for super admin' })
+	@accessRoles(Roles.SUPER_ADMIN, Roles.ADMIN)
+	@ApiBearerAuth()
+	softDelete(@Param('id', ParseUUIDPipe) id: string) {
+		return this.studentService.softDelete(id);
+	}
 
-    return this.studentService.updateAvatar(user.id, file);
-  }
+	@Patch('update-avatar')
+	@ApiOperation({ summary: 'Update avatar (Universal Upload)' })
+	@accessRoles(Roles.STUDENT)
+	@ApiBearerAuth()
+	@ApiImageFile('file', true)
+	updateAvatar(
+		@CurrentUser() user: IToken,
+		@UploadedFile() file: Express.Multer.File,
+	) {
+		if (!file) throw new HttpException('File is required', 400);
 
-  @Delete('delete-avatar')
-  @ApiOperation({ summary: 'Delete avatar' })
-  @accessRoles(Roles.STUDENT)
-  @ApiBearerAuth()
-  deleteAvatar(@CurrentUser() user: IToken) {
-    return this.studentService.deleteAvatar(user.id);
-  }
+		return this.studentService.updateAvatar(user.id, file);
+	}
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete student for admin and superadmin' })
-  @accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.studentService.delete(id);
-  }
+	@Delete('delete-avatar')
+	@ApiOperation({ summary: 'Delete avatar' })
+	@accessRoles(Roles.STUDENT)
+	@ApiBearerAuth()
+	deleteAvatar(@CurrentUser() user: IToken) {
+		return this.studentService.deleteAvatar(user.id);
+	}
+
+	@Delete(':id')
+	@ApiOperation({ summary: 'Delete student for admin and superadmin' })
+	@accessRoles(Roles.ADMIN, Roles.SUPER_ADMIN)
+	remove(@Param('id', ParseUUIDPipe) id: string) {
+		return this.studentService.delete(id);
+	}
 }

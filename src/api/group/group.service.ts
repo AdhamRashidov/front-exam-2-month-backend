@@ -11,101 +11,103 @@ import { ISuccess } from 'src/infrastructure/pagination/successResponse';
 
 @Injectable()
 export class GroupService extends BaseService<
-  CreateGroupDto,
-  UpdateGroupDto,
-  GroupEntity
+	CreateGroupDto,
+	UpdateGroupDto,
+	GroupEntity
 > {
-  constructor(
-    @InjectRepository(GroupEntity)
-    private readonly groupRepo: Repository<GroupEntity>,
-    private readonly teacherService: TeacherService,
-  ) {
-    super(groupRepo);
-  }
+	constructor(
+		@InjectRepository(GroupEntity)
+		private readonly groupRepo: Repository<GroupEntity>,
+		private readonly teacherService: TeacherService,
+	) {
+		super(groupRepo);
+	}
 
-  async createGroup(createGroupDto: CreateGroupDto): Promise<ISuccess> {
-    let teacherEntity = undefined;
+	async createGroup(createGroupDto: CreateGroupDto): Promise<ISuccess> {
+		let teacherEntity = undefined;
 
-    if (createGroupDto.teacherId) {
-      const existsTeacher = await this.teacherService.findOneById(
-        createGroupDto.teacherId,
-      );
-      teacherEntity = (existsTeacher as any).data ?? existsTeacher;
-    }
+		if (createGroupDto.teacherId) {
+			const existsTeacher = await this.teacherService.findOneById(
+				createGroupDto.teacherId,
+			);
+			teacherEntity = (existsTeacher as any).data ?? existsTeacher;
+		}
 
-    const createdGroup = this.groupRepo.create({
-      ...createGroupDto,
-      teacher: teacherEntity,
-    });
+		const createdGroup = this.groupRepo.create({
+			...createGroupDto,
+			teacher: teacherEntity,
+		});
 
-    const saved = await this.groupRepo.save(createdGroup);
-    return successRes(saved, 201);
-  }
+		const saved = await this.groupRepo.save(createdGroup);
+		return successRes(saved, 201);
+	}
 
-  async findForTeacher(teacherId: string, groupId: string) {
-    const group = await this.groupRepo
-      .createQueryBuilder('group')
-      .leftJoinAndSelect('group.students', 'student')
-      .leftJoinAndSelect('group.teacher', 'teacher')
-      .where('group.id = :groupId', { groupId })
-      .andWhere('group.teacherId = :teacherId', { teacherId })
-      .select([
-        'group.id',
-        'group.name',
-        'group.startTime',
-        'group.endTime',
-        'group.durationInMonths',
-        'teacher.id',
-        'teacher.name',
-        'student.name',
-      ])
-      .getOne();
+	async findForTeacher(teacherId: string, groupId: string) {
+		const group = await this.groupRepo
+			.createQueryBuilder('group')
+			.leftJoinAndSelect('group.students', 'student')
+			.leftJoinAndSelect('group.teacher', 'teacher')
+			.where('group.id = :groupId', { groupId })
+			.andWhere('group.teacherId = :teacherId', { teacherId })
+			.select([
+				'group.id',
+				'group.name',
+				'group.startTime',
+				'group.endTime',
+				'group.durationInMonths',
+				'teacher.id',
+				'teacher.name',
+				'student.id',
+				'student.name',
+				'student.email',
+			])
+			.getOne();
 
-    return successRes(group);
-  }
+		return successRes(group);
+	}
 
-  async findForStudent(studentId: string, groupId: string) {
-    const group = await this.groupRepo
-      .createQueryBuilder('group')
-      .leftJoin('group.students', 'student')
-      .where('group.id = :groupId', { groupId })
-      .andWhere('student.id = :studentId', { studentId })
-      .select([
-        'group.id',
-        'group.name',
-        'group.startTime',
-        'group.endTime',
-        'group.durationInMonths',
-        'student.name',
-      ])
-      .getOne();
+	async findForStudent(studentId: string, groupId: string) {
+		const group = await this.groupRepo
+			.createQueryBuilder('group')
+			.leftJoin('group.students', 'student')
+			.where('group.id = :groupId', { groupId })
+			.andWhere('student.id = :studentId', { studentId })
+			.select([
+				'group.id',
+				'group.name',
+				'group.startTime',
+				'group.endTime',
+				'group.durationInMonths',
+				'student.name',
+			])
+			.getOne();
 
-    return successRes(group);
-  }
+		return successRes(group);
+	}
 
-  async updateGroup(id: string, dto: UpdateGroupDto) {
-    const group = await this.groupRepo.findOne({
-      where: { id },
-    });
-    if (!group) {
-      throw new NotFoundException(`Group with ID ${id} not found`);
-    }
+	async updateGroup(id: string, dto: UpdateGroupDto) {
+		const group = await this.groupRepo.findOne({
+			where: { id },
+		});
+		if (!group) {
+			throw new NotFoundException(`Group with ID ${id} not found`);
+		}
 
-    let teacherEntity = undefined;
-    if (dto.teacherId) {
-      const existsTeacher = await this.teacherService.findOneById(
-        dto.teacherId,
-      );
-      teacherEntity = (existsTeacher as any).data ?? existsTeacher;
-    }
+		let teacherEntity = undefined;
+		if (dto.teacherId) {
+			const existsTeacher = await this.teacherService.findOneById(
+				dto.teacherId,
+			);
+			teacherEntity = (existsTeacher as any).data ?? existsTeacher;
+		}
 
-    const updatedGroup = this.groupRepo.merge(group, {
-      ...dto,
-      teacher: teacherEntity,
-    });
+		const updatedGroup = this.groupRepo.merge(group, {
+			...dto,
+			teacher: teacherEntity,
+		});
 
-    const saved = await this.groupRepo.save(updatedGroup);
+		const saved = await this.groupRepo.save(updatedGroup);
 
-    return successRes(saved, 200);
-  }
+		return successRes(saved, 200);
+	}
 }

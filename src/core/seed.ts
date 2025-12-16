@@ -9,118 +9,119 @@ import { DocumentEntity } from './entity/document.entity';
 
 
 const AppDataSource = new DataSource({
-  type: 'postgres',
-  host: 'localhost',
-  port: 5432,
-  username: 'postgres',
-  password: '53531',
-  database: 'crmschool',
-  entities: [
-    TeacherEntity,
-    GroupEntity,
-    StudentEntity,
-    Specification,
-    LessonEntity,   // <-- SHU YERGA QO‘YISH SHART!
-    DocumentEntity
-  ],
-  synchronize: false,
+	type: 'postgres',
+	host: 'localhost',
+	port: 5432,
+	username: 'postgres',
+	password: '35455289',
+	database: 'learning_center',
+	entities: [
+		TeacherEntity,
+		GroupEntity,
+		StudentEntity,
+		Specification,
+		LessonEntity,   // <-- SHU YERGA QO‘YISH SHART!
+		DocumentEntity
+	],
+	synchronize: false,
 });
 
 
 const SPECS = [
-  { id: "478f9efe-014b-47d5-a31e-76b7af43a845", name: "React Native" },
-  { id: "95467fe3-089d-4ad8-ae89-fa0ba449e463", name: "Flutter" },
-  { id: "c3ec42ce-0567-4194-acd5-0ea1951b5c52", name: "React" },
-  { id: "89fdef8a-c0d5-4241-8df0-3ea1f80e4698", name: "Vue" },
-  { id: "a6c13ed3-bbd5-426f-b78c-6487f4b82975", name: "Angular" },
-  { id: "35b4d538-7426-4fb8-a6bc-8297d0d48b26", name: "Node.js" },
-  { id: "32be22df-8b6f-4d68-b960-c093095894a5", name: "Java" },
-  { id: "f6acb6a1-8b28-40bc-9eda-d6eae822300f", name: "Python" },
-  { id: "7226bde6-36ba-4872-9b4a-64628e80a712", name: "Go" },
-  { id: "0ab44667-090d-49b9-a68f-e4dad31f4188", name: "C++" },
-  { id: "a7103acc-be23-41a9-a4cb-2e80e5157011", name: "C#" },
-  { id: "1722a858-3a97-46d1-bbba-83cc62846e08", name: "PHP" },
-  { id: "f69f70cf-f244-4f26-8a3e-2363b7eff388", name: "Ruby" },
-  { id: "f821a78e-817a-45f2-a3b9-188d3aa2d1bc", name: "Swift" },
-  { id: "5aab357f-a923-48bb-93fb-57e843ac269a", name: "Kotlin" },
-  { id: "2292ea07-98e4-417a-88be-ff1fa26c49fb", name: "Objective-C" },
-  { id: "ab1fd78c-f7ca-4b9f-bd1b-765ed1189edd", name: "TypeScript" },
-  { id: "70f722cd-ae5a-499e-a774-51e6a4b19ac0", name: "JavaScript" },
-  { id: "0083c922-7bff-4827-92e1-303d1206baf4", name: "HTML" },
-  { id: "b31b07e0-2325-433e-b5fa-261f1e3eeab8", name: "CSS" },
-  { id: "80507f0a-e1e1-426b-b558-f658c8f9e9fb", name: "SQL" },
+	{ id: "91e2ef1d-9977-4020-9db1-1821d8ce6130", name: "React Native" },
+	{ id: "023cd651-70f0-434a-b57a-642270f37b1a", name: "Flutter" },
+	{ id: "d79d3b96-c616-47dc-a348-498d090bff5c", name: "React" },
+	{ id: "7ecdb281-8f47-4216-b6d5-81ffd416fdba", name: "Vue" },
+	{ id: "ad0d519b-b379-4d2d-b13e-443b6ae200d0", name: "Angular" },
+	{ id: "3cb4ea40-a384-4b4f-ad0b-17ad01bf3774", name: "Node.js" },
+	{ id: "36af5dbb-2139-446a-9182-51b46826c23d", name: "Java" },
+	{ id: "e6a996ca-a46f-43c7-a312-e2e7af0c7880", name: "Python" },
+	{ id: "e4c4e7b0-24f9-41fa-a059-a276b379b907", name: "Go" },
+	{ id: "11800d57-f932-4c52-a6d4-562fedad103b", name: "C++" },
+	{ id: "b0c16b92-6fac-49e9-9a74-00866efdabc0", name: "C#" },
+	{ id: "ada83afc-949a-4236-afbf-f7cc2d875824", name: "PHP" },
+	{ id: "0b94d462-93a7-4f35-8a0b-80b298264c0e", name: "Ruby" },
+	{ id: "a2bf3410-47dc-4067-a8a4-a6032a75c18f", name: "Swift" },
+	{ id: "117a2483-af74-4c06-a7fa-078db09483a0", name: "Kotlin" },
+	{ id: "2b1c11f0-a011-4334-a26e-472a803344e0", name: "Objective-C" },
+	{ id: "bb272581-400a-4068-950e-ade407e59584", name: "TypeScript" },
+	{ id: "e5c74496-8138-4771-be31-df7a173477f4", name: "JavaScript" },
+	{ id: "5a179719-8916-42c1-9edc-eec57148d7f5", name: "HTML" },
+	{ id: "8601b2ce-abaa-4044-871e-53ab586aee36", name: "CSS" },
+	{ id: "d2678d41-31f6-43d9-8864-5fe83c29957a", name: "SQL" },
 ];
 
+
 async function seed() {
-  await AppDataSource.initialize();
+	await AppDataSource.initialize();
 
-  const teacherRepo = AppDataSource.getRepository(TeacherEntity);
-  const groupRepo = AppDataSource.getRepository(GroupEntity);
-  const studentRepo = AppDataSource.getRepository(StudentEntity);
-  const specRepo = AppDataSource.getRepository(Specification);
+	const teacherRepo = AppDataSource.getRepository(TeacherEntity);
+	const groupRepo = AppDataSource.getRepository(GroupEntity);
+	const studentRepo = AppDataSource.getRepository(StudentEntity);
+	const specRepo = AppDataSource.getRepository(Specification);
 
-  console.log("⏳ Seeding specifications...");
-  const specEntities = await specRepo.save(SPECS);
+	console.log("⏳ Seeding specifications...");
+	const specEntities = await specRepo.save(SPECS);
 
-  console.log("⏳ Creating teachers...");
-  const teachers: TeacherEntity[] = [];
+	console.log("⏳ Creating teachers...");
+	const teachers: TeacherEntity[] = [];
 
-  for (let i = 0; i < 100; i++) {
-    const t = teacherRepo.create({
-      name: faker.person.fullName(),
-      username: faker.internet.username().toLowerCase() + i,
-      password: faker.internet.password(),
-      avatarUrl: '',
-      specifications: faker.helpers.arrayElements(specEntities, faker.number.int({ min: 1, max: 5 }))
-    });
-    teachers.push(t);
-  }
+	for (let i = 0; i < 100; i++) {
+		const t = teacherRepo.create({
+			name: faker.person.fullName(),
+			username: faker.internet.username().toLowerCase() + i,
+			password: faker.internet.password(),
+			avatarUrl: '',
+			specifications: faker.helpers.arrayElements(specEntities, faker.number.int({ min: 1, max: 5 }))
+		});
+		teachers.push(t);
+	}
 
-  await teacherRepo.save(teachers);
+	await teacherRepo.save(teachers);
 
-  console.log("⏳ Creating groups...");
-  const groups: GroupEntity[] = [];
+	console.log("⏳ Creating groups...");
+	const groups: GroupEntity[] = [];
 
-  for (let i = 0; i < 100; i++) {
-    const teacher = faker.helpers.arrayElement(teachers);
+	for (let i = 0; i < 100; i++) {
+		const teacher = faker.helpers.arrayElement(teachers);
 
-    const g = groupRepo.create({
-      name: `Group-${i + 1}`,
-      startTime: "09:00",
-      endTime: "11:00",
-      durationInMonths: faker.number.int({ min: 6, max: 12 }),
-      teacherId: teacher.id
-    });
+		const g = groupRepo.create({
+			name: `Group-${i + 1}`,
+			startTime: "09:00",
+			endTime: "11:00",
+			durationInMonths: faker.number.int({ min: 6, max: 12 }),
+			teacherId: teacher.id
+		});
 
-    groups.push(g);
-  }
+		groups.push(g);
+	}
 
-  await groupRepo.save(groups);
+	await groupRepo.save(groups);
 
-  console.log("⏳ Creating students...");
-  const students: StudentEntity[] = [];
+	console.log("⏳ Creating students...");
+	const students: StudentEntity[] = [];
 
-  for (const group of groups) {
-    const count = faker.number.int({ min: 10, max: 15 });
+	for (const group of groups) {
+		const count = faker.number.int({ min: 10, max: 15 });
 
-    for (let i = 0; i < count; i++) {
-      const s = studentRepo.create({
-        name: faker.person.fullName(),
-        email: faker.internet.email().toLowerCase() + faker.number.int(9999),
-        password: faker.internet.password(),
-        groupId: group.id,
-        avatarUrl: '',
-      });
+		for (let i = 0; i < count; i++) {
+			const s = studentRepo.create({
+				name: faker.person.fullName(),
+				email: faker.internet.email().toLowerCase() + faker.number.int(9999),
+				password: faker.internet.password(),
+				groupId: group.id,
+				avatarUrl: '',
+			});
 
-      students.push(s);
-    }
-  }
+			students.push(s);
+		}
+	}
 
-  await studentRepo.save(students);
+	await studentRepo.save(students);
 
-  console.log("✅ Seeding completed!");
+	console.log("✅ Seeding completed!");
 
-  process.exit(0);
+	process.exit(0);
 }
 
 seed().catch((err) => console.error(err));
